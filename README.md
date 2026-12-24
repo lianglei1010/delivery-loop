@@ -48,6 +48,44 @@ Branch 模式会列出本地分支。目标为当前分支时要求工作区干�
 
 ## 从方案到交付
 
+### 交付流程图
+
+图中大写英文对应 `state.json` 的 `phase` 字段。中文说明每一步要做什么。每次修复后都从环境预检开始，重新运行全部验收用例。
+
+```mermaid
+flowchart TD
+    init["初始化任务 · 确认知识库与交付方式"] --> search["预检工具链 · 检索知识与代码"]
+    search --> plan["PLANNING · 编写实施与验收方案"]
+    plan --> approval{"方案获批？"}
+    approval -->|需要调整| plan
+    approval -->|是| ready["READY · 可以开始执行"]
+    ready --> implement["在独立副本中实现需求"]
+    implement --> env["RUNNING · 环境预检"]
+    env -->|通过| verify["RUNNING · 执行验收用例"]
+    env -->|失败| failure{"分析日志与剩余预算"}
+    verify -->|失败| failure
+    failure -->|可重试| fix["FIX · 按原因修复"]
+    fix --> tools["修复环境或依赖"]
+    fix --> harness["修复验收准备脚本"]
+    fix --> code["修复业务代码"]
+    tools --> env
+    harness --> env
+    code --> env
+    failure -->|环境阻塞| blocked["BLOCKED · 处理外部依赖"]
+    failure -->|达到暂停条件| paused["PAUSED · 交接诊断证据"]
+    blocked --> resume["解决阻塞并获授权恢复"]
+    paused --> resume
+    resume --> ready
+    verify -->|全量通过| review["核对候选版本、补丁与验收证据"]
+    review --> passed["PASSED · 生成交付目录"]
+    passed -->|Patch 或 Source| files["交付补丁或源码及报告"]
+    passed -->|Branch| branch["复核分支基线并在本地提交"]
+    branch -->|提交成功| delivered["DELIVERED · 返回分支与提交哈希"]
+    branch -->|分支移动或冲突| stop["保留 PASSED 和补丁，停止提交"]
+```
+
+### 各阶段说明
+
 1. **预检与检索**。检查沙盒，在隔离目录运行最小程序，检索知识库与代码快照。支持 Python、Node.js、Java、Java 8 和 Java 17 的预检。
 2. **评审方案**。确认业务范围、交付目标、测试输入及预期。审批版本锁定方案与关键断言。
 3. **开发与复验**。只在工作副本修改业务代码。每轮记录补丁、日志与候选摘要。失败后按证据分类，针对原因修复并重新执行验收。
