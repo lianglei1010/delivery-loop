@@ -1,0 +1,17 @@
+# Local state and working copies
+examples/*/run/
+.delivery-loop/
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+.env
+.env.*
+*.pem
+*.key
+*.p12
+
+# Personal notes and archived packages
+/面试*.md
+/dist/*.zip
+!/dist/delivery-loop-v2.2.zip

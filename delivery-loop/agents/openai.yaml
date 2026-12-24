@@ -1,0 +1,4 @@
+interface:
+  display_name: "需求即交付助手"
+  short_description: "关联知识库并预检工具链，隔离验证和修复，交付逐项测试结果与代码补丁"
+  default_prompt: "请用 $delivery-loop 分析当前项目，先让我选择补丁、完整源码或指定本地分支，确认方案后完成开发、验证和交付。"

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "default", "name": "未指定分页大小", "input": {},
+    "expected": "默认返回 20 条，订单 ID 为 1 至 20",
+    "source": "plan/checks/default.py", "argv": ["python3", "../checks/default.py"]
+  },
+  {
+    "id": "explicit", "name": "显式指定分页大小", "input": {"pageSize": 5},
+    "expected": "返回 5 条，订单 ID 为 1 至 5",
+    "source": "plan/checks/explicit.py", "argv": ["python3", "../checks/explicit.py"]
+  }
+]
